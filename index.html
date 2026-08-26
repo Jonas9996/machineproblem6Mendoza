@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Item Management System</title>
+</head>
+ 
+<body>
+ 
+    <h1>Item Management System</h1>
+ 
+    <section>
+ 
+        <input type="hidden" id="editIndex">
+ 
+        <div>
+<label>Item Name:</label>
+<input type="text" id="itemName">
+</div>
+ 
+        <br>
+ 
+        <div>
+<label>Quantity:</label>
+<input type="number" id="quantity">
+</div>
+ 
+        <br>
+ 
+        <div>
+<label>Price:</label>
+<input type="number" id="price">
+</div>
+ 
+        <br>
+ 
+        <button id="submitButton" onclick="saveItem()">
+
+
+            Add Item
+</button>
+ 
+        <button id="cancelButton"
+
+
+                onclick="cancelUpdate()"
+
+
+                style="display: none;">
+
+
+            Cancel Update
+</button>
+ 
+        <div id="message"></div>
+ 
+    </section>
+ 
+    <hr>
+ 
+    <section>
+ 
+        <h2>Item Records</h2>
+ 
+        <table border="1" cellpadding="4" cellspacing="0">
+ 
+            <thead>
+<tr>
+<th>CTR</th>
+<th>Item Name</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Total Price</th>
+<th>Actions</th>
+</tr>
+</thead>
+ 
+            <tbody id="itemTableBody"></tbody>
+ 
+            <tfoot>
+<tr>
+<td colspan="4" align="center">
+<b>Grand Total</b>
+</td>
+ 
+                    <td align="center">
+<b id="grandTotalCell">0</b>
+</td>
+ 
+                    <td></td>
+</tr>
+</tfoot>
+ 
+        </table>
+ 
+    </section>
+ 
+ 
+    <script>
+ 
+        let items = [];
+ 
+ 
+        function saveItem() {
+ 
+            let name = document.getElementById("itemName").value;
+
+
+            let quantity = parseFloat(
+
+
+                document.getElementById("quantity").value
+
+
+            );
+
+
+            let price = parseFloat(
+
+
+                document.getElementById("price").value
+
+
+            );
+ 
+            if (name === "") {
+
+
+                showMessage("Please enter the item name.");
+
+
+                return;
+
+
+            }
+ 
+            if (isNaN(quantity) || quantity <= 0) {
+
+
+                showMessage("Quantity must be greater than zero.");
+
+
+                return;
+
+
+            }
+ 
+            if (isNaN(price) || price <= 0) {
+
+
+                showMessage("Price must be greater than zero.");
+
+
+                return;
+
+
+            }
+ 
+ 
+            let editIndex =
+
+
+                document.getElementById("editIndex").value;
+ 
+ 
+            if (editIndex !== "") {
+ 
+                items[editIndex] = {
+
+
+                    name: name,
+
+
+                    quantity: quantity,
+
+
+                    price: price,
+
+
+                    totalPrice: quantity * price
+
+
+                };
+ 
+                showMessage(
+
+
+                    "Record " + (parseInt(editIndex) + 10001) + " was updated successfully."
+
+
+                );
+ 
+            } else {
+ 
+                items[items.length] = {
+
+
+                    name: name,
+
+
+                    quantity: quantity,
+
+
+                    price: price,
+
+
+                    totalPrice: quantity * price
+
+
+                };
+ 
+                showMessage(
+
+
+                    "Record " + (items.length + 10000) + " was added successfully."
+
+
+                );
+
+
+            }
+ 
+ 
+            clearInputs();
+
+
+            displayItems();
+ 
+        }
+ 
+ 
+        function displayItems() {
+ 
+            let table =
+
+
+                document.getElementById("itemTableBody");
+ 
+            table.innerHTML = "";
+ 
+            let grandTotal = 0;
+ 
+ 
+            if (items.length === 0) {
+ 
+                table.innerHTML = `
+<tr>
+<td colspan="6" align="center">
+
+
+                            No item records available.
+</td>
+</tr>
+
+
+                `;
+ 
+                document.getElementById("grandTotalCell").textContent = 0;
+ 
+                return;
+
+
+            }
+ 
+ 
+            for (let i = 0; i < items.length; i++) {
+ 
+                let item = items[i];
+ 
+                grandTotal = grandTotal + item.totalPrice;
+ 
+ 
+                let row = `
+<tr>
+ 
+                        <td align="center">
+
+
+                            ${i + 10001}
+</td>
+ 
+                        <td>
+
+
+                            ${item.name}
+</td>
+ 
+                        <td align="center">
+
+
+                            ${item.quantity}
+</td>
+ 
+                        <td align="center">
+
+
+                            ${item.price}
+</td>
+ 
+                        <td align="center">
+
+
+                            ${item.totalPrice}
+</td>
+ 
+                        <td align="center">
+ 
+                            <button onclick="updateItem(${i})">
+
+
+                                Update
+</button>
+ 
+                            <button onclick="deleteItem(${i})">
+
+
+                                Delete
+</button>
+ 
+                        </td>
+ 
+                    </tr>
+
+
+                `;
+ 
+                table.innerHTML = table.innerHTML + row;
+
+
+            }
+ 
+ 
+            document.getElementById("grandTotalCell").textContent =
+
+
+                grandTotal;
+ 
+        }
+ 
+ 
+        function updateItem(index) {
+ 
+            let item = items[index];
+ 
+ 
+            document.getElementById("itemName").value =
+
+
+                item.name;
+ 
+            document.getElementById("quantity").value =
+
+
+                item.quantity;
+ 
+            document.getElementById("price").value =
+
+
+                item.price;
+ 
+            document.getElementById("editIndex").value =
+
+
+                index;
+ 
+ 
+            document.getElementById("submitButton").textContent =
+
+
+                "Save Update";
+ 
+            document.getElementById("cancelButton").style.display =
+
+
+                "inline";
+ 
+ 
+            showMessage(
+
+
+                "You are updating record " + (index + 10001) + "."
+
+
+            );
+ 
+        }
+ 
+ 
+        function cancelUpdate() {
+ 
+            clearInputs();
+ 
+            showMessage(
+
+
+                "Update was cancelled."
+
+
+            );
+ 
+        }
+ 
+ 
+        function deleteItem(index) {
+ 
+            /*
+
+
+             * Move the items after the deleted item
+
+
+             * one position to the left.
+
+
+             */
+ 
+            for (let i = index; i < items.length - 1; i++) {
+ 
+                items[i] = items[i + 1];
+ 
+            }
+ 
+            items.length = items.length - 1;
+ 
+ 
+            displayItems();
+ 
+            showMessage(
+
+
+                "Item record was deleted successfully."
+
+
+            );
+ 
+        }
+ 
+ 
+        function clearInputs() {
+ 
+            document.getElementById("itemName").value = "";
+ 
+            document.getElementById("quantity").value = "";
+ 
+            document.getElementById("price").value = "";
+ 
+            document.getElementById("editIndex").value = "";
+ 
+ 
+            document.getElementById("submitButton").textContent =
+
+
+                "Add Item";
+ 
+            document.getElementById("cancelButton").style.display =
+
+
+                "none";
+ 
+        }
+ 
+ 
+        function showMessage(message) {
+ 
+            document.getElementById("message").textContent =
+
+
+                message;
+ 
+        }
+ 
+ 
+        displayItems();
+ 
+    </script>
+ 
+</body>
+</html>
+ 
